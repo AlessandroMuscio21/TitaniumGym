@@ -1,0 +1,108 @@
+// prisma/schema.prisma
+
+generator client { 
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+// TABELLE DEL PROGETTO
+
+model Amministratore {
+  id       Int      @id @default(autoincrement())
+  nome     String
+  cognome  String
+  email    String   @unique
+  password String
+  ruolo    String   @default("admin")
+  esercizi Esercizio[] //le [] indicano relazione uno a molti
+}
+
+model Atleta {
+  id            Int       @id @default(autoincrement())
+  nome          String
+  cognome       String
+  email         String    @unique
+  password      String
+  data_nascita  DateTime?
+  sesso         String?
+  data_iscrizione DateTime @default(now())
+   
+  schede        Scheda[]     
+  progressi     Progressi[] 
+  massimali     Massimale[] 
+}
+
+model Esercizio {
+  id                  Int      @id @default(autoincrement())
+  nome                String
+  descrizione_tecnica String
+  link_video          String?
+  difficolta          String
+   
+  // Relazioni (Chiavi Esterne)
+  adminId             Int
+  admin               Amministratore @relation(fields: [adminId], references: [id])
+   
+  gruppoId            Int
+  gruppo              GruppoMuscolare @relation(fields: [gruppoId], references: [id])
+   
+  dettagliScheda      DettaglioScheda[]
+}
+
+model GruppoMuscolare {
+  id          Int      @id @default(autoincrement())
+  nome        String
+  descrizione String?
+  esercizi    Esercizio[]
+}
+
+model Scheda {
+  id             Int      @id @default(autoincrement())
+  nome_scheda    String
+  data_creazione DateTime @default(now())
+  note_generali  String?
+  stato          Boolean  @default(true) 
+   
+  atletaId       Int
+  atleta         Atleta    @relation(fields: [atletaId], references: [id])
+  esercizi       DettaglioScheda[]
+}
+
+model DettaglioScheda {
+  id                 Int @id @default(autoincrement())
+  numero_serie       Int
+  numero_ripetizioni Int
+  recupero_secondi   Int
+  carico_kg          Float?
+  ordine_esecuzione  Int
+   
+  schedaId           Int
+  scheda             Scheda    @relation(fields: [schedaId], references: [id])
+  esercizioId        Int
+  esercizio          Esercizio @relation(fields: [esercizioId], references: [id])
+}
+
+model Progressi {
+  id               Int      @id @default(autoincrement())
+  data_rilevazione DateTime @default(now())
+  peso_corporeo    Float
+  foto_fronte      String?
+  foto_retro       String?
+   
+  atletaId         Int
+  atleta           Atleta   @relation(fields: [atletaId], references: [id])
+}
+
+model Massimale {
+  id        Int      @id @default(autoincrement())
+  data      DateTime @default(now())
+  esercizio String   
+  peso      Float    
+  
+  atletaId  Int
+  atleta    Atleta   @relation(fields: [atletaId], references: [id])
+}
